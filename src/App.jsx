@@ -46,7 +46,8 @@ export default function App() {
       return;
     }
     dispatch({ type: 'add', product, quantity: added });
-    notify(`已將 ${product.name} × ${added} 加入購物車`);
+    const limitNote = added < quantity ? `（已達數量上限 ${MAX_QUANTITY}）` : '';
+    notify(`已將 ${product.name} × ${added} 加入購物車${limitNote}`);
   };
 
   const confirmRemove = () => {
