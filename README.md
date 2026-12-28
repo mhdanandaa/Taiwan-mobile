@@ -1,5 +1,7 @@
 # 精品商店 (Boutique Shop)
 
+# Mhd. Ananda Ridho Alfadillah
+
 A product page with a shopping cart and a simulated checkout, rebuilt from a single HTML file ([legacy/index.html](legacy/index.html)) with React and Tailwind CSS. The UI keeps the original Traditional Chinese text.
 
 ## Getting started
@@ -15,13 +17,13 @@ npm run build    # production build
 
 ## Tasks
 
-| Task | Solution |
-| --- | --- |
-| Dialog on checkout and item removal | Native `<dialog>`; checkout shows an order summary and a processing state |
-| Notification when adding to the cart | Toast messages announced to screen readers |
-| Total quantity of the cart | Header badge and cart summary |
-| Search box | Case-insensitive, accepts full-width input, has an empty state |
-| Updating quantity by multiples | Type any amount (1–99) on a product card or in the cart |
+| Task                                 | Solution                                                                  |
+| ------------------------------------ | ------------------------------------------------------------------------- |
+| Dialog on checkout and item removal  | Native `<dialog>`; checkout shows an order summary and a processing state |
+| Notification when adding to the cart | Toast messages announced to screen readers                                |
+| Total quantity of the cart           | Header badge and cart summary                                             |
+| Search box                           | Case-insensitive, accepts full-width input, has an empty state            |
+| Updating quantity by multiples       | Type any amount (1–99) on a product card or in the cart                   |
 
 ## Tech stack
 
@@ -50,16 +52,16 @@ src/
 
 ## Problems fixed from the original page
 
-| Original problem | Fix |
-| --- | --- |
-| Fixed 1200px width and a grid that broke on phones | Responsive layout with 2 to 4 columns |
-| Cart sidebar closed after each quantity click | State-driven drawer with a separate overlay |
-| Deeply nested CSS selectors | Tailwind utility classes |
-| Global variables and manual DOM updates | Components, hooks and a store |
-| Product list rendering code duplicated | A single `ProductCard` component |
-| No loading or error handling | Loading states, and a retry button when products fail to load |
-| No feedback after user actions | Toasts and confirmation dialogs |
-| Unused resize listener and uncleaned click listener | Removed; remaining listeners are cleaned up in effects |
+| Original problem                                    | Fix                                                           |
+| --------------------------------------------------- | ------------------------------------------------------------- |
+| Fixed 1200px width and a grid that broke on phones  | Responsive layout with 2 to 4 columns                         |
+| Cart sidebar closed after each quantity click       | State-driven drawer with a separate overlay                   |
+| Deeply nested CSS selectors                         | Tailwind utility classes                                      |
+| Global variables and manual DOM updates             | Components, hooks and a store                                 |
+| Product list rendering code duplicated              | A single `ProductCard` component                              |
+| No loading or error handling                        | Loading states, and a retry button when products fail to load |
+| No feedback after user actions                      | Toasts and confirmation dialogs                               |
+| Unused resize listener and uncleaned click listener | Removed; remaining listeners are cleaned up in effects        |
 
 ## Limitations
 
