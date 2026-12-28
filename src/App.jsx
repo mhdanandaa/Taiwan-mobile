@@ -2,18 +2,22 @@ import { useCallback, useReducer, useState } from 'react';
 import {
   cartReducer,
   getTotalPrice,
+  MAX_QUANTITY,
 } from './cart/cartReducer.js';
 import CartDrawer from './components/CartDrawer.jsx';
 import ConfirmDialog from './components/ConfirmDialog.jsx';
 import Header from './components/Header.jsx';
 import ProductCard from './components/ProductCard.jsx';
+import Toasts from './components/Toasts.jsx';
 import { submitOrder } from './data/products.js';
 import { formatPrice } from './format.js';
 import { useProducts } from './hooks/useProducts.js';
+import { useToasts } from './hooks/useToasts.js';
 
 export default function App() {
   const { products, status, retry } = useProducts();
   const [cart, dispatch] = useReducer(cartReducer, []);
+  const { toasts, notify, dismiss } = useToasts();
   const [cartOpen, setCartOpen] = useState(false);
   // null | { type: 'checkout' } | { type: 'remove', item }
   const [dialog, setDialog] = useState(null);
@@ -23,11 +27,19 @@ export default function App() {
   const closeDialog = () => setDialog(null);
 
   const addToCart = (product, quantity) => {
-    dispatch({ type: 'add', product, quantity });
+    const inCart = cart.find((item) => item.id === product.id)?.quantity ?? 0;
+    const added = Math.min(quantity, MAX_QUANTITY - inCart);
+    if (added <= 0) {
+      notify(`${product.name}已達數量上限（${MAX_QUANTITY}）`);
+      return;
+    }
+    dispatch({ type: 'add', product, quantity: added });
+    notify(`已將 ${product.name} × ${added} 加入購物車`);
   };
 
   const confirmRemove = () => {
     dispatch({ type: 'remove', id: dialog.item.id });
+    notify(`已移除 ${dialog.item.name}`);
     closeDialog();
   };
 
@@ -37,9 +49,9 @@ export default function App() {
       await submitOrder();
       dispatch({ type: 'clear' });
       setCartOpen(false);
-      window.alert('結帳成功！感謝您的購買。');
+      notify('結帳成功！感謝您的購買。');
     } catch {
-      window.alert('結帳失敗，請稍後再試。');
+      notify('結帳失敗，請稍後再試。');
     } finally {
       setSubmitting(false);
       closeDialog();
@@ -108,6 +120,8 @@ export default function App() {
           </p>
         </ConfirmDialog>
       )}
+
+      <Toasts toasts={toasts} onDismiss={dismiss} />
     </div>
   );
 }
