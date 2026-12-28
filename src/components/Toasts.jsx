@@ -1,9 +1,12 @@
-export default function Toasts({ toasts, onDismiss }) {
+export default function Toasts({ toasts, raised, onDismiss }) {
   return (
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col items-center gap-2 sm:left-4 sm:right-auto sm:items-start"
+      // While the cart is open on narrow screens, stay above its checkout button.
+      className={`pointer-events-none fixed inset-x-4 z-50 flex flex-col items-center gap-2 sm:left-4 sm:right-auto sm:items-start ${
+        raised ? 'bottom-44 lg:bottom-4' : 'bottom-4'
+      }`}
     >
       {toasts.map((toast) => (
         <div

@@ -135,7 +135,7 @@ export default function App() {
         </ConfirmDialog>
       )}
 
-      <Toasts toasts={toasts} onDismiss={dismiss} />
+      <Toasts toasts={toasts} raised={cartOpen} onDismiss={dismiss} />
     </div>
   );
 }
