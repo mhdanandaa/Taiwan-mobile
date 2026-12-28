@@ -1,13 +1,10 @@
-import { useState } from 'react';
 import { formatPrice } from '../format.js';
 import QuantityStepper from './QuantityStepper.jsx';
 
-export default function ProductCard({ product, onAdd }) {
-  const [quantity, setQuantity] = useState(1);
-
+export default function ProductCard({ product, quantity, onQuantityChange, onAdd }) {
   const handleAdd = () => {
     onAdd(product, quantity);
-    setQuantity(1);
+    onQuantityChange(product.id, 1);
   };
 
   return (
@@ -18,7 +15,7 @@ export default function ProductCard({ product, onAdd }) {
       <h2 className="mt-3 font-bold sm:text-lg">{product.name}</h2>
       <p className="mt-1 text-lg font-bold text-rose-500 sm:text-xl">{formatPrice(product.price)}</p>
       <div className="mt-auto flex flex-col items-center gap-2 pt-3">
-        <QuantityStepper value={quantity} label={product.name} onChange={setQuantity} />
+        <QuantityStepper value={quantity} label={product.name} onChange={(next) => onQuantityChange(product.id, next)} />
         <button
           type="button"
           onClick={handleAdd}

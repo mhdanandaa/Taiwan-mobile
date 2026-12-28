@@ -22,6 +22,8 @@ export default function App() {
   const [cart, dispatch] = useReducer(cartReducer, []);
   const { toasts, notify, dismiss } = useToasts();
   const [query, setQuery] = useState('');
+  // Held here so a chosen quantity survives the card being filtered out by search.
+  const [cardQuantities, setCardQuantities] = useState({});
   const [cartOpen, setCartOpen] = useState(false);
   // null | { type: 'checkout' } | { type: 'remove', item }
   const [dialog, setDialog] = useState(null);
@@ -32,6 +34,9 @@ export default function App() {
 
   const closeCart = useCallback(() => setCartOpen(false), []);
   const closeDialog = () => setDialog(null);
+
+  const setCardQuantity = (id, quantity) =>
+    setCardQuantities((current) => ({ ...current, [id]: quantity }));
 
   const addToCart = (product, quantity) => {
     const inCart = cart.find((item) => item.id === product.id)?.quantity ?? 0;
@@ -94,7 +99,13 @@ export default function App() {
 
           <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
             {visibleProducts.map((product) => (
-              <ProductCard key={product.id} product={product} onAdd={addToCart} />
+              <ProductCard
+                key={product.id}
+                product={product}
+                quantity={cardQuantities[product.id] ?? 1}
+                onQuantityChange={setCardQuantity}
+                onAdd={addToCart}
+              />
             ))}
           </ul>
         </main>
