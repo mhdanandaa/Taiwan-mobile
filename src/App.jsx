@@ -1,10 +1,5 @@
-import { useCallback, useDeferredValue, useReducer, useState } from 'react';
-import {
-  cartReducer,
-  getTotalPrice,
-  getTotalQuantity,
-  MAX_QUANTITY,
-} from './cart/cartReducer.js';
+import { useCallback, useDeferredValue, useState } from 'react';
+import { MAX_QUANTITY } from './cart/cartReducer.js';
 import CartDrawer from './components/CartDrawer.jsx';
 import ConfirmDialog from './components/ConfirmDialog.jsx';
 import Header from './components/Header.jsx';
@@ -12,6 +7,7 @@ import ProductCard from './components/ProductCard.jsx';
 import Toasts from './components/Toasts.jsx';
 import { submitOrder } from './data/products.js';
 import { formatPrice } from './format.js';
+import { useCart } from './hooks/useCart.js';
 import { useProducts } from './hooks/useProducts.js';
 import { useToasts } from './hooks/useToasts.js';
 
@@ -19,7 +15,7 @@ const normalize = (text) => text.normalize('NFKC').trim().toLowerCase();
 
 export default function App() {
   const { products, status, retry } = useProducts();
-  const [cart, dispatch] = useReducer(cartReducer, []);
+  const { items: cart, totalQuantity, totalPrice, addItem, removeItem, clearCart } = useCart();
   const { toasts, notify, dismiss } = useToasts();
   const [query, setQuery] = useState('');
   // Held here so a chosen quantity survives the card being filtered out by search.
@@ -39,19 +35,17 @@ export default function App() {
     setCardQuantities((current) => ({ ...current, [id]: quantity }));
 
   const addToCart = (product, quantity) => {
-    const inCart = cart.find((item) => item.id === product.id)?.quantity ?? 0;
-    const added = Math.min(quantity, MAX_QUANTITY - inCart);
+    const added = addItem(product, quantity);
     if (added <= 0) {
       notify(`${product.name}已達數量上限（${MAX_QUANTITY}）`);
       return;
     }
-    dispatch({ type: 'add', product, quantity: added });
     const limitNote = added < quantity ? `（已達數量上限 ${MAX_QUANTITY}）` : '';
     notify(`已將 ${product.name} × ${added} 加入購物車${limitNote}`);
   };
 
   const confirmRemove = () => {
-    dispatch({ type: 'remove', id: dialog.item.id });
+    removeItem(dialog.item.id);
     notify(`已移除 ${dialog.item.name}`);
     closeDialog();
   };
@@ -60,7 +54,7 @@ export default function App() {
     setSubmitting(true);
     try {
       await submitOrder();
-      dispatch({ type: 'clear' });
+      clearCart();
       setCartOpen(false);
       notify('結帳成功！感謝您的購買。');
     } catch {
@@ -78,8 +72,7 @@ export default function App() {
         <Header
           query={query}
           onQueryChange={setQuery}
-          totalQuantity={getTotalQuantity(cart)}
-          onOpenCart={() => setCartOpen(true)}
+            onOpenCart={() => setCartOpen(true)}
         />
 
         <main className="mx-auto max-w-6xl px-4 py-8">
@@ -114,9 +107,7 @@ export default function App() {
 
       <CartDrawer
         open={cartOpen}
-        items={cart}
         onClose={closeCart}
-        onQuantityChange={(id, quantity) => dispatch({ type: 'setQuantity', id, quantity })}
         onRemove={(item) => setDialog({ type: 'remove', item })}
         onCheckout={() => setDialog({ type: 'checkout' })}
       />
@@ -144,8 +135,8 @@ export default function App() {
             ))}
           </ul>
           <p className="mt-3 flex justify-between border-t border-stone-200 pt-3 text-base font-bold text-stone-800">
-            <span>共 {getTotalQuantity(cart)} 件</span>
-            <span>{formatPrice(getTotalPrice(cart))}</span>
+            <span>共 {totalQuantity} 件</span>
+            <span>{formatPrice(totalPrice)}</span>
           </p>
         </ConfirmDialog>
       )}

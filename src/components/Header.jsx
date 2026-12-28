@@ -1,4 +1,8 @@
-export default function Header({ query, onQueryChange, totalQuantity, onOpenCart }) {
+import { useCart } from '../hooks/useCart.js';
+
+export default function Header({ query, onQueryChange, onOpenCart }) {
+  const { totalQuantity } = useCart();
+
   return (
     <header className="sticky top-0 z-30 bg-stone-800 text-white shadow">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">

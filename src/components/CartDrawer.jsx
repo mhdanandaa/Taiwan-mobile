@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
-import { getTotalPrice, getTotalQuantity } from '../cart/cartReducer.js';
 import { formatPrice } from '../format.js';
+import { useCart } from '../hooks/useCart.js';
 import QuantityStepper from './QuantityStepper.jsx';
 
-export default function CartDrawer({ open, items, onClose, onQuantityChange, onRemove, onCheckout }) {
+export default function CartDrawer({ open, onClose, onRemove, onCheckout }) {
+  const { items, totalQuantity, totalPrice, setQuantity } = useCart();
   const closeRef = useRef(null);
 
   useEffect(() => {
@@ -67,7 +68,7 @@ export default function CartDrawer({ open, items, onClose, onQuantityChange, onR
                     <QuantityStepper
                       value={item.quantity}
                       label={item.name}
-                      onChange={(quantity) => onQuantityChange(item.id, quantity)}
+                      onChange={(quantity) => setQuantity(item.id, quantity)}
                       onZero={() => onRemove(item)}
                     />
                     <span className="font-bold text-rose-500">{formatPrice(item.price * item.quantity)}</span>
@@ -81,11 +82,11 @@ export default function CartDrawer({ open, items, onClose, onQuantityChange, onR
         <div className="border-t-2 border-stone-200 p-5">
           <div className="flex justify-between text-sm text-stone-500">
             <span>商品總數量</span>
-            <span>{getTotalQuantity(items)} 件</span>
+            <span>{totalQuantity} 件</span>
           </div>
           <div className="mt-1 flex justify-between text-2xl font-bold">
             <span>總計</span>
-            <span>{formatPrice(getTotalPrice(items))}</span>
+            <span>{formatPrice(totalPrice)}</span>
           </div>
           <button
             type="button"
