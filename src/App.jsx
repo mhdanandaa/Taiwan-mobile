@@ -1,4 +1,4 @@
-import { useCallback, useReducer, useState } from 'react';
+import { useCallback, useDeferredValue, useReducer, useState } from 'react';
 import {
   cartReducer,
   getTotalPrice,
@@ -15,14 +15,20 @@ import { formatPrice } from './format.js';
 import { useProducts } from './hooks/useProducts.js';
 import { useToasts } from './hooks/useToasts.js';
 
+const normalize = (text) => text.normalize('NFKC').trim().toLowerCase();
+
 export default function App() {
   const { products, status, retry } = useProducts();
   const [cart, dispatch] = useReducer(cartReducer, []);
   const { toasts, notify, dismiss } = useToasts();
+  const [query, setQuery] = useState('');
   const [cartOpen, setCartOpen] = useState(false);
   // null | { type: 'checkout' } | { type: 'remove', item }
   const [dialog, setDialog] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const keyword = normalize(useDeferredValue(query));
+  const visibleProducts = products.filter((product) => normalize(product.name).includes(keyword));
 
   const closeCart = useCallback(() => setCartOpen(false), []);
   const closeDialog = () => setDialog(null);
@@ -62,6 +68,8 @@ export default function App() {
   return (
     <div className="min-h-screen">
       <Header
+        query={query}
+        onQueryChange={setQuery}
         totalQuantity={getTotalQuantity(cart)}
         onOpenCart={() => setCartOpen(true)}
       />
@@ -78,8 +86,12 @@ export default function App() {
           </div>
         )}
 
+        {status === 'ready' && visibleProducts.length === 0 && (
+          <p className="py-16 text-center text-stone-500">找不到符合「{query.trim()}」的商品</p>
+        )}
+
         <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-          {products.map((product) => (
+          {visibleProducts.map((product) => (
             <ProductCard key={product.id} product={product} onAdd={addToCart} />
           ))}
         </ul>
