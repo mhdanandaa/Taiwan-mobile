@@ -2,6 +2,7 @@ import { useCallback, useReducer, useState } from 'react';
 import {
   cartReducer,
   getTotalPrice,
+  getTotalQuantity,
   MAX_QUANTITY,
 } from './cart/cartReducer.js';
 import CartDrawer from './components/CartDrawer.jsx';
@@ -61,6 +62,7 @@ export default function App() {
   return (
     <div className="min-h-screen">
       <Header
+        totalQuantity={getTotalQuantity(cart)}
         onOpenCart={() => setCartOpen(true)}
       />
 
@@ -115,7 +117,7 @@ export default function App() {
             ))}
           </ul>
           <p className="mt-3 flex justify-between border-t border-stone-200 pt-3 text-base font-bold text-stone-800">
-            <span>總計</span>
+            <span>共 {getTotalQuantity(cart)} 件</span>
             <span>{formatPrice(getTotalPrice(cart))}</span>
           </p>
         </ConfirmDialog>

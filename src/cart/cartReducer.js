@@ -28,5 +28,7 @@ export function cartReducer(items, action) {
   }
 }
 
+export const getTotalQuantity = (items) => items.reduce((sum, item) => sum + item.quantity, 0);
+
 export const getTotalPrice = (items) =>
   items.reduce((sum, item) => sum + item.price * item.quantity, 0);

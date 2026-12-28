@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { getTotalPrice } from '../cart/cartReducer.js';
+import { getTotalPrice, getTotalQuantity } from '../cart/cartReducer.js';
 import { formatPrice } from '../format.js';
 import QuantityStepper from './QuantityStepper.jsx';
 
@@ -79,6 +79,10 @@ export default function CartDrawer({ open, items, onClose, onQuantityChange, onR
         )}
 
         <div className="border-t-2 border-stone-200 p-5">
+          <div className="flex justify-between text-sm text-stone-500">
+            <span>商品總數量</span>
+            <span>{getTotalQuantity(items)} 件</span>
+          </div>
           <div className="mt-1 flex justify-between text-2xl font-bold">
             <span>總計</span>
             <span>{formatPrice(getTotalPrice(items))}</span>

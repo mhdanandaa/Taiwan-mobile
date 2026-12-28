@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cartReducer, getTotalPrice, MAX_QUANTITY } from './cartReducer.js';
+import { cartReducer, getTotalPrice, getTotalQuantity, MAX_QUANTITY } from './cartReducer.js';
 
 const mouse = { id: 4, name: 'mouse', price: 899 };
 const usb = { id: 7, name: 'usb', price: 599 };
@@ -12,8 +12,9 @@ test('adds several units at once and merges repeat adds', () => {
   assert.equal(items[0].quantity, 8);
 });
 
-test('totals the price across products', () => {
+test('totals quantity and price across products', () => {
   const items = add(add([], mouse, 2), usb, 3);
+  assert.equal(getTotalQuantity(items), 5);
   assert.equal(getTotalPrice(items), 899 * 2 + 599 * 3);
 });
 
