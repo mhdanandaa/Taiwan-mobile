@@ -67,35 +67,38 @@ export default function App() {
 
   return (
     <div className="min-h-screen">
-      <Header
-        query={query}
-        onQueryChange={setQuery}
-        totalQuantity={getTotalQuantity(cart)}
-        onOpenCart={() => setCartOpen(true)}
-      />
+      {/* Keeps Tab focus inside the cart while it is open. */}
+      <div inert={cartOpen}>
+        <Header
+          query={query}
+          onQueryChange={setQuery}
+          totalQuantity={getTotalQuantity(cart)}
+          onOpenCart={() => setCartOpen(true)}
+        />
 
-      <main className="mx-auto max-w-6xl px-4 py-8">
-        {status === 'loading' && <p className="py-16 text-center text-stone-400">載入中...</p>}
+        <main className="mx-auto max-w-6xl px-4 py-8">
+          {status === 'loading' && <p className="py-16 text-center text-stone-400">載入中...</p>}
 
-        {status === 'error' && (
-          <div role="alert" className="py-16 text-center">
-            <p>商品載入失敗。</p>
-            <button type="button" onClick={retry} className="mt-3 rounded-lg bg-stone-800 px-4 py-2 text-white">
-              重新載入
-            </button>
-          </div>
-        )}
+          {status === 'error' && (
+            <div role="alert" className="py-16 text-center">
+              <p>商品載入失敗。</p>
+              <button type="button" onClick={retry} className="mt-3 rounded-lg bg-stone-800 px-4 py-2 text-white">
+                重新載入
+              </button>
+            </div>
+          )}
 
-        {status === 'ready' && visibleProducts.length === 0 && (
-          <p className="py-16 text-center text-stone-500">找不到符合「{query.trim()}」的商品</p>
-        )}
+          {status === 'ready' && visibleProducts.length === 0 && (
+            <p className="py-16 text-center text-stone-500">找不到符合「{query.trim()}」的商品</p>
+          )}
 
-        <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
-          {visibleProducts.map((product) => (
-            <ProductCard key={product.id} product={product} onAdd={addToCart} />
-          ))}
-        </ul>
-      </main>
+          <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+            {visibleProducts.map((product) => (
+              <ProductCard key={product.id} product={product} onAdd={addToCart} />
+            ))}
+          </ul>
+        </main>
+      </div>
 
       <CartDrawer
         open={cartOpen}
