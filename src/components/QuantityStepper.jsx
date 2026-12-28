@@ -45,7 +45,10 @@ export default function QuantityStepper({ value, label, onChange, onZero }) {
         inputMode="numeric"
         aria-label={`${label}數量`}
         value={draft ?? value}
-        onChange={(event) => setDraft(event.target.value.replace(/\D/g, '').slice(0, 2))}
+        // NFKC turns full-width digits from Chinese input methods into ASCII ones.
+        onChange={(event) =>
+          setDraft(event.target.value.normalize('NFKC').replace(/\D/g, '').slice(0, 2))
+        }
         onFocus={(event) => event.target.select()}
         onBlur={commit}
         onKeyDown={handleKeyDown}
