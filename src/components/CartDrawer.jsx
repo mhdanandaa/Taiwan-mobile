@@ -3,7 +3,7 @@ import { getTotalPrice } from '../cart/cartReducer.js';
 import { formatPrice } from '../format.js';
 import QuantityStepper from './QuantityStepper.jsx';
 
-export default function CartDrawer({ open, items, onClose, onQuantityChange, onRemove, onCheckout, submitting }) {
+export default function CartDrawer({ open, items, onClose, onQuantityChange, onRemove, onCheckout }) {
   const closeRef = useRef(null);
 
   useEffect(() => {
@@ -86,10 +86,10 @@ export default function CartDrawer({ open, items, onClose, onQuantityChange, onR
           <button
             type="button"
             onClick={onCheckout}
-            disabled={items.length === 0 || submitting}
+            disabled={items.length === 0}
             className="mt-4 w-full rounded-lg bg-rose-500 py-3 font-bold text-white hover:bg-rose-600 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {submitting ? '處理中...' : '結帳'}
+            結帳
           </button>
         </div>
       </aside>
